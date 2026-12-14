@@ -34,7 +34,7 @@ Las fechas con hora se muestran en la zona de Madrid.
 
 ### Experiencias anteriores y próximas actividades
 
-Las charlas, quedadas, torneos y actividades de calendario publicadas pasan automáticamente a **Experiencias anteriores** cuando terminan, con su diseño, texto y documentos. Se ordenan por fecha de finalización, de más reciente a más antigua. No hace falta duplicarlas ni moverlas a otra sección.
+Solo las publicaciones de **Charlas**, **Torneos** y **Quedadas** pasan automáticamente a **Experiencias anteriores** cuando terminan, con su diseño, texto y documentos. Se ordenan por fecha de finalización, de más reciente a más antigua. Las giras/tour, Super Drafts y demás actividades de **Calendario anual** no se incluyen en ese archivo. No hace falta duplicar ni mover las publicaciones.
 
 Para añadir una experiencia que ya celebrasteis, crea una publicación de su sección, indica la fecha pasada y marca **Visible para las familias**. Aparecerá directamente en el archivo.
 

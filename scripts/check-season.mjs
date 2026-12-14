@@ -42,7 +42,8 @@ try{
  assert.equal(activityStatus(post('stale-month-future',{date:'2027-01-10',month:'2026-11',allDay:true}),now),'upcoming');
  assert.equal(activityStatus(post('undated',{}),now),'unconfirmed');
  const oldTournament=post('past-tournament',{category:'torneos',date:'2026-12-10',endDate:'2026-12-12',allDay:true});
- const pastRows=completedActivities([talk,oldTournament,sameDay,noEnd,future,monthly,post('hidden-talk',{...talk,id:'hidden-talk',published:false}),post('news',{...talk,id:'news',category:'news'})],now);
+ const excludedCalendar=['Gira Alicante','Tour Valencia','Super Draft Madrid','Periodo de fichajes','Inicio de temporada'].map((title,i)=>post(`calendar-${i}`,{title,category:'calendario',date:'2026-12-01',allDay:true}));
+ const pastRows=completedActivities([talk,oldTournament,sameDay,noEnd,future,monthly,...excludedCalendar,post('hidden-talk',{...talk,id:'hidden-talk',published:false}),post('news',{...talk,id:'news',category:'news'})],now);
  assert.deepEqual(pastRows.map(p=>p.id),['same-day','start-only','yesterday-talk','past-tournament']);
  assert.deepEqual(upcomingActivities([talk,future,monthly,post('no-date',{}),post('hidden-future',{...future,id:'hidden-future',published:false})],now).map(p=>p.id),['next-tour']);
  assert.equal(upcomingActivities([fullDay,future],now)[0].id,'all-day');

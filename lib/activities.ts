@@ -33,7 +33,7 @@ function endOrder(post: Post): number {
 }
 
 export function completedActivities(posts: Post[], now = Date.now()): Post[] {
-  return posts.filter(p => p.published && isEvent(p.category) && activityStatus(p, now) === 'past')
+  return posts.filter(p => p.published && ['charlas', 'torneos', 'quedadas'].includes(p.category) && activityStatus(p, now) === 'past')
     .sort((a, b) => endOrder(b) - endOrder(a));
 }
 
