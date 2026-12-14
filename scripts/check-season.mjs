@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 const folder=mkdtempSync(join(tmpdir(),'hundra-season-'));
 try{
- for(const file of ['content','season']){const source=readFileSync(resolve(`lib/${file}.ts`),'utf8');const output=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/(["'])\.\/content\1/g,'"./content.mjs"');writeFileSync(join(folder,file+'.mjs'),output);}
+ for(const file of ['content','season','activities']){const source=readFileSync(resolve(`lib/${file}.ts`),'utf8');const output=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace(/(["'])\.\/content\1/g,'"./content.mjs"');writeFileSync(join(folder,file+'.mjs'),output);}
  const {seasonMonths,seasonEvents,eventsOnDay,monthPlans,eventKind,dayKey}=await import(pathToFileURL(join(folder,'season.mjs')).href);
  assert.equal(seasonMonths.length,12);assert.equal(seasonMonths[0].key,'2026-09');assert.equal(seasonMonths[11].key,'2027-08');assert.equal(new Set(seasonMonths.map(m=>m.key)).size,12);
  const post=(id,extra)=>({id,category:'calendario',title:'Actividad ficticia',published:true,date:'',endDate:'',...extra});
@@ -16,5 +16,35 @@ try{
  assert(!eventsOnDay(rows,'2027-06-23').some(p=>p.id==='tournament'));assert(!eventsOnDay(rows,'2027-06-28').some(p=>p.id==='tournament'));
  assert.equal(eventsOnDay(rows,'2027-06-25').length,2);assert.equal(eventsOnDay(rows,'2027-05-01').length,0);assert.equal(monthPlans(rows,'2027-05').length,1);assert.equal(monthPlans(rows,'2027-06').length,1);assert.equal(monthPlans(rows,'2027-07').length,0);
  assert.equal(eventKind(post('gira',{title:'Gira Madrid'})),'gira');assert.equal(eventKind(tournament),'torneo');assert.equal(eventKind(period),'empresa');assert.equal(dayKey('2027-06-24'),'2027-06-24');assert.equal(dayKey('2027-03-28T23:30:00Z'),'2027-03-29');
- console.log('PASS: temporada completa, límites, eventos de varios días, coincidencias, periodos sin día inventado, borradores y zona horaria de Madrid.');
+ const {activityStatus,completedActivities,upcomingActivities}=await import(pathToFileURL(join(folder,'activities.mjs')).href);
+ const now=Date.parse('2026-12-14T10:00:00Z');
+ const talk=post('yesterday-talk',{category:'charlas',allDay:false,date:'2026-12-13T18:00:00Z',endDate:'2026-12-13T19:00:00Z',month:'2026-12'});
+ assert.equal(activityStatus(talk,now),'past');
+ assert.equal(activityStatus(talk,Date.parse('2026-12-13T18:30:00Z')),'ongoing');
+ assert.equal(activityStatus(talk,Date.parse('2026-12-13T19:00:00Z')),'past');
+ const sameDay=post('same-day',{category:'quedadas',allDay:false,date:'2026-12-14T08:00:00Z',endDate:'2026-12-14T09:00:00Z'});
+ assert.equal(activityStatus(sameDay,now),'past');
+ const fullDay=post('all-day',{category:'quedadas',allDay:true,date:'2026-12-14'});
+ assert.equal(activityStatus(fullDay,Date.parse('2026-12-14T22:59:59Z')),'ongoing');
+ assert.equal(activityStatus(fullDay,Date.parse('2026-12-14T23:00:00Z')),'past');
+ const multiDay=post('multi-day',{category:'torneos',allDay:true,date:'2027-06-24',endDate:'2027-06-27'});
+ assert.equal(activityStatus(multiDay,Date.parse('2027-06-27T21:59:59Z')),'ongoing');
+ assert.equal(activityStatus(multiDay,Date.parse('2027-06-27T22:00:00Z')),'past');
+ const spring=post('dst-day',{allDay:true,date:'2027-03-28'});
+ assert.equal(activityStatus(spring,Date.parse('2027-03-28T21:59:59Z')),'ongoing');
+ assert.equal(activityStatus(spring,Date.parse('2027-03-28T22:00:00Z')),'past');
+ const noEnd=post('start-only',{category:'charlas',allDay:false,date:'2026-12-14T09:00:00Z'});
+ assert.equal(activityStatus(noEnd,now),'past');
+ const future=post('next-tour',{date:'2027-01-10',allDay:true});
+ const monthly=post('month-plan',{category:'quedadas',month:'2026-11',endMonth:'2026-12'});
+ assert.equal(activityStatus(monthly,now),'unconfirmed');
+ assert.equal(activityStatus(monthly,Date.parse('2026-12-31T23:00:00Z')),'past');
+ assert.equal(activityStatus(post('stale-month-future',{date:'2027-01-10',month:'2026-11',allDay:true}),now),'upcoming');
+ assert.equal(activityStatus(post('undated',{}),now),'unconfirmed');
+ const oldTournament=post('past-tournament',{category:'torneos',date:'2026-12-10',endDate:'2026-12-12',allDay:true});
+ const pastRows=completedActivities([talk,oldTournament,sameDay,noEnd,future,monthly,post('hidden-talk',{...talk,id:'hidden-talk',published:false}),post('news',{...talk,id:'news',category:'news'})],now);
+ assert.deepEqual(pastRows.map(p=>p.id),['same-day','start-only','yesterday-talk','past-tournament']);
+ assert.deepEqual(upcomingActivities([talk,future,monthly,post('no-date',{}),post('hidden-future',{...future,id:'hidden-future',published:false})],now).map(p=>p.id),['next-tour']);
+ assert.equal(upcomingActivities([fullDay,future],now)[0].id,'all-day');
+ console.log('PASS: calendario anual, límites, coincidencias, periodos, archivo automático de charlas/quedadas/torneos, fin con hora, días completos, cambios de hora en Madrid y exclusión de borradores.');
 }finally{rmSync(folder,{recursive:true,force:true});}

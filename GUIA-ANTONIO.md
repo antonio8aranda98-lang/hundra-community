@@ -32,6 +32,16 @@ Los torneos muestran **«Avisadnos por WhatsApp si queréis venir»**, las charl
 
 Las fechas con hora se muestran en la zona de Madrid.
 
+### Experiencias anteriores y próximas actividades
+
+Las charlas, quedadas, torneos y actividades de calendario publicadas pasan automáticamente a **Experiencias anteriores** cuando terminan, con su diseño, texto y documentos. Se ordenan por fecha de finalización, de más reciente a más antigua. No hace falta duplicarlas ni moverlas a otra sección.
+
+Para añadir una experiencia que ya celebrasteis, crea una publicación de su sección, indica la fecha pasada y marca **Visible para las familias**. Aparecerá directamente en el archivo.
+
+Si una actividad tiene hora, añade también la hora de fin: se archiva cuando llega ese momento. Si no indicas fin, deja de ser próxima al llegar la hora de inicio. Si marcas **Sin hora concreta**, se mantiene durante todo el último día, según la zona de Madrid, y se archiva a medianoche. Los periodos sin día exacto pasan al archivo al terminar el último mes previsto; sin fecha ni mes, no se archivan automáticamente.
+
+La próxima fecha confirmada excluye las actividades finalizadas. Si una actividad aún está en marcha, muestra **Actividad en curso**. La clasificación se actualiza también con la app abierta y al volver a ella. Los torneos usan esta misma regla para su archivo propio.
+
 ## PDF de los torneos
 
 Dentro de una publicación de **Torneos**, pulsa **Adjuntar PDF** y elige el archivo. Puedes cambiar el nombre que verán las familias. Se admiten hasta 10 PDF por torneo, de un máximo de 10 MB cada uno. Pulsa **Guardar y publicar** para que aparezcan los botones **Ver PDF** junto a la información del torneo, tanto en Inicio como en su ficha o archivo. Los PDF de borradores solo los puede abrir Antonio con su sesión iniciada. Para retirar un PDF, pulsa su botón de quitar y guarda.
